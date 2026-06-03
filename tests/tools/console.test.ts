@@ -83,7 +83,7 @@ describe('console', () => {
         const errorPromise = new Promise((resolve, reject) => {
           const timeout = setTimeout(() => {
             reject(new Error('Timeout waiting for Service Worker error'));
-          }, 1000);
+          }, 5000);
           (worker as unknown as CdpWebWorker).client.on(
             'Runtime.exceptionThrown',
             () => {
@@ -91,6 +91,12 @@ describe('console', () => {
               resolve(undefined);
             },
           );
+        });
+
+        worker?.evaluate(() => {
+          globalThis.setTimeout(() => {
+            throw new Error('Intentional error from Service Worker');
+          }, 100);
         });
 
         await errorPromise;
