@@ -65,21 +65,6 @@ describe('console', () => {
         await context.triggerExtensionAction(extensionId);
         const worker = await swTarget.worker();
 
-        // Puppeteer's waitForFunction injects a utility script that requires MutationObserver.
-        // Service Workers don't have it, so we stub it to allow the injection to succeed.
-        await worker?.evaluate(() => {
-          if (typeof globalThis.MutationObserver === 'undefined') {
-            // @ts-expect-error dummy MutationObserver
-            globalThis.MutationObserver = class {};
-          }
-        });
-
-        await (worker as unknown as CdpWebWorker)
-          .mainRealm()
-          .waitForFunction(() => typeof globalThis.setTimeout === 'function', {
-            polling: 100,
-          });
-
         const errorPromise = new Promise((resolve, reject) => {
           const timeout = setTimeout(() => {
             reject(new Error('Timeout waiting for Service Worker error'));
