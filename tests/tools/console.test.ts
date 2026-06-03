@@ -65,6 +65,21 @@ describe('console', () => {
         await context.triggerExtensionAction(extensionId);
         const worker = await swTarget.worker();
 
+        // Wait purely inside the worker's context until setTimeout exists
+        await worker?.evaluate(() => {
+          return new Promise<void>(resolve => {
+            const check = () => {
+              if (typeof globalThis.setTimeout === 'function') {
+                resolve();
+              } else {
+                // Yield to the event loop, then check again
+                Promise.resolve().then(check);
+              }
+            };
+            check();
+          });
+        });
+
         const errorPromise = new Promise((resolve, reject) => {
           const timeout = setTimeout(() => {
             reject(new Error('Timeout waiting for Service Worker error'));
