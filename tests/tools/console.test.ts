@@ -27,6 +27,7 @@ import {
   withMcpContext,
   stabilizeStructuredContent,
   extractExtensionId,
+  assertNoServiceWorkerReported,
 } from '../utils.js';
 
 const EXTENSION_LOGGING_PATH = path.join(
@@ -128,6 +129,10 @@ describe('console', () => {
           sanitizedText.includes('Intentional error from Service Worker'),
           'Should contain error log',
         );
+
+        await context.uninstallExtension(extensionId);
+        const targets = context.browser.targets();
+        assertNoServiceWorkerReported(targets, extensionId);
       },
       {},
       {
